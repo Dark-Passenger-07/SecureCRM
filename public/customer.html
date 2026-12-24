@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer - SecureCRM</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="header"></header>
+  <main>
+    <p><a href="customers.html">Back to customers</a></p>
+    <h1 id="title">Customer</h1>
+    <p class="message" id="message" role="status"></p>
+
+    <form id="editForm" class="card">
+      <h2>Details</h2>
+      <div class="grid">
+        <label>Name <input name="name" required></label>
+        <label>Phone <input name="phone" type="tel" required></label>
+        <label>Email <input name="email" type="email"></label>
+        <label>Company <input name="company"></label>
+        <label>Address <input name="address"></label>
+        <label>Status
+          <select name="status">
+            <option>lead</option>
+            <option>active</option>
+            <option>inactive</option>
+          </select>
+        </label>
+      </div>
+      <label>Notes <textarea name="notes" rows="2"></textarea></label>
+      <div class="row">
+        <button>Save changes</button>
+        <button id="deleteCustomer" type="button" class="danger" hidden>Delete customer</button>
+      </div>
+    </form>
+
+    <h2>Interactions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Amount</th><th>Follow up on</th><th>Added by</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <form id="interactionForm" class="card">
+      <h2>Log an interaction</h2>
+      <div class="grid">
+        <label>Type
+          <select name="type">
+            <option>call</option>
+            <option>email</option>
+            <option>meeting</option>
+            <option>follow-up</option>
+            <option>purchase</option>
+          </select>
+        </label>
+        <label>Amount (purchases) <input name="amount" type="number" min="0" step="0.01"></label>
+        <label>Follow-up date <input name="followUpDate" type="date"></label>
+      </div>
+      <label>Description <input name="description" required></label>
+      <button>Add interaction</button>
+    </form>
+  </main>
+  <script src="js/api.js"></script>
+  <script src="js/customer.js"></script>
+</body>
+</html>
