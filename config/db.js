@@ -1,6 +1,13 @@
 // Module 1: Database & Configuration
 // Opens the connection between the application and MongoDB Atlas.
+const dns = require('dns');
 const mongoose = require('mongoose');
+
+// On some Windows PCs, Node wrongly looks for a DNS server on the PC itself and
+// cannot find Atlas (querySrv ECONNREFUSED). Use public DNS servers in that case.
+if (dns.getServers().join() === '127.0.0.1') {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+}
 
 async function connectDB() {
   const uri = process.env.MONGO_URI;

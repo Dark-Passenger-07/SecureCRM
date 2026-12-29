@@ -33,6 +33,7 @@ Never commit `.env`. It is listed in `.gitignore`.
 | `npm start` | Starts the server |
 | `npm run dev` | Starts the server and restarts it when a file changes |
 | `npm test` | Runs the automated tests on a temporary database |
+| `npm run seed` | Creates the admin and staff test accounts set in `.env` |
 | `npm run demo` | Runs the app on a temporary database, without Atlas. Data is lost when it stops. |
 
 The first `npm test` or `npm run demo` downloads a copy of MongoDB, which can take a few minutes.
