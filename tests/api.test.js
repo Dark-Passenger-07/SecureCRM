@@ -2,13 +2,16 @@
 // Usage: npm test
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 process.env.JWT_SECRET = 'secret-used-only-by-the-tests';
 const app = require('../app');
+const Customer = require('../models/Customer');
 const User = require('../models/User');
 const Interaction = require('../models/Interaction');
+const { LOG_FILE } = require('../middleware/logger');
 
 let mongod, server, baseUrl;
 let admin, staff; // login tokens
@@ -163,6 +166,49 @@ test('T14 search by company, second page only', async () => {
 
   const active = await call('GET', '/customers?status=active', { token: staff });
   assert.equal(active.data.total, 1);
+});
+
+test('Search ignores case, matches part of a word and treats symbols as text', async () => {
+  await newCustomer({ name: 'Meera (VIP)', company: 'Lotus Foods' });
+  const search = async (text) =>
+    (await call('GET', `/customers?search=${encodeURIComponent(text)}`, { token: staff })).data.total;
+  assert.equal(await search('LOT'), 1);
+  assert.equal(await search('(vip)'), 1);
+  assert.equal(await search('.*'), 0);
+});
+
+test('CSV export: admin only, one safe line per customer', async () => {
+  assert.equal((await call('GET', '/customers/export')).status, 401);
+  assert.equal((await call('GET', '/customers/export', { token: staff })).status, 403);
+
+  await newCustomer({ name: 'Asha "A", Rao', phone: '+919000000000', email: null, company: '=1+1' });
+  const res = await fetch(`${baseUrl}/customers/export`, { headers: { Authorization: `Bearer ${admin}` } });
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /text\/csv/);
+  assert.match(res.headers.get('content-disposition'), /customers\.csv/);
+
+  const lines = (await res.text()).trim().split('\n');
+  assert.equal(lines[0], 'name,phone,email,company,address,status');
+  assert.equal(lines.length, 1 + (await Customer.countDocuments()));
+  assert.equal(lines.at(-1), `"Asha ""A"", Rao","'+919000000000","","'=1+1","","lead"`);
+});
+
+test('Unexpected errors return a general 500 and are written to the log file', async (t) => {
+  const secret = `test failure ${Date.now()}`;
+  t.mock.method(console, 'error', () => {}); // keep the test output clean
+  t.mock.method(Customer, 'countDocuments', () => Promise.reject(new Error(secret)));
+
+  const res = await call('GET', '/customers', { token: staff });
+  assert.equal(res.status, 500);
+  assert.ok(!JSON.stringify(res.data).includes(secret));
+
+  // The log is written after the reply, so wait for it for up to 2 seconds.
+  let log = '';
+  for (let i = 0; i < 20 && !log.includes(secret); i++) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    log = await fs.readFile(LOG_FILE, 'utf8').catch(() => '');
+  }
+  assert.ok(log.includes(secret));
 });
 
 test('Interactions: newest first, bad input rejected, only admin deletes', async () => {

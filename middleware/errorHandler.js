@@ -1,4 +1,5 @@
 // Module 3: Middleware & Security
+const { logError } = require('./logger');
 
 // Runs when no API route matched the request.
 function notFound(req, res) {
@@ -8,8 +9,12 @@ function notFound(req, res) {
 // Central error handler. Express knows it is an error handler because it
 // takes four arguments. Express 5 sends errors from async functions here too.
 function errorHandler(err, req, res, next) {
-  // The reply has already started, so let Express close the connection.
-  if (res.headersSent) return next(err);
+  // The reply has already started (for example, a CSV export failed halfway),
+  // so log the error and let Express close the connection.
+  if (res.headersSent) {
+    logError(err, req);
+    return next(err);
+  }
 
   // A Mongoose schema rule failed
   if (err.name === 'ValidationError') {
@@ -37,6 +42,7 @@ function errorHandler(err, req, res, next) {
 
   // Anything else is our fault: log the details, but do not show them to the client.
   console.error(err);
+  logError(err, req); // not awaited, so the reply does not wait for the file
   res.status(500).json({ message: 'Something went wrong on the server' });
 }
 

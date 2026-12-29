@@ -29,11 +29,4 @@ const customerSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Text index used by the customer search. Language "none" keeps every word
-// exactly as written, which suits names better than English word rules.
-customerSchema.index(
-  { name: 'text', email: 'text', company: 'text' },
-  { default_language: 'none' }
-);
-
 module.exports = mongoose.model('Customer', customerSchema);

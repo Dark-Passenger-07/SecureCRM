@@ -7,6 +7,7 @@ const {
   updateCustomer,
   deleteCustomer,
 } = require('../controllers/customerController');
+const { exportCustomers } = require('../controllers/exportController');
 const { protect } = require('../middleware/auth');
 const { authorize } = require('../middleware/role');
 const {
@@ -24,6 +25,9 @@ router.use(protect);
 
 router.get('/', listCustomerRules, validate, getCustomers);
 router.post('/', createCustomerRules, validate, createCustomer);
+// Must come before '/:id', otherwise Express would read "export" as an id.
+router.get('/export', authorize('admin'), exportCustomers);
+
 router.get('/:id', idRule, validate, getCustomer);
 router.put('/:id', idRule, updateCustomerRules, validate, updateCustomer);
 

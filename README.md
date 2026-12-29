@@ -58,7 +58,7 @@ Browser or Postman
 | 1. Database & Configuration | K Navaneswar Reddy | `server.js`, `config/db.js`, `models/`, `.env.example` |
 | 2. Authentication | G Akshay | `controllers/authController.js`, `routes/authRoutes.js`, password hook in `models/User.js` |
 | 3. Middleware & Security | G Aravind | `middleware/`, `app.js` |
-| 4. Customer Management | Aditya Srivastava | `controllers/customerController.js`, `routes/customerRoutes.js` |
+| 4. Customer Management | Aditya Srivastava | `controllers/customerController.js`, `controllers/exportController.js`, `routes/customerRoutes.js` |
 | 5. Interactions & Admin | Manvith | `controllers/interactionController.js`, `controllers/userController.js`, their routes, `public/` |
 
 ## API
@@ -72,6 +72,7 @@ All paths start with `/api`. Protected routes need the header `Authorization: Be
 | GET | `/auth/me` | Logged in |
 | GET | `/customers?search=&status=&page=&limit=` | Logged in |
 | POST | `/customers` | Logged in |
+| GET | `/customers/export` | Admin |
 | GET | `/customers/:id` | Logged in |
 | PUT | `/customers/:id` | Logged in |
 | DELETE | `/customers/:id` | Admin |
@@ -83,4 +84,10 @@ All paths start with `/api`. Protected routes need the header `Authorization: Be
 | PATCH | `/users/:id/status` | Admin |
 | DELETE | `/users/:id` | Admin |
 
-Search matches whole words in the name, email and company.
+Search ignores upper and lower case and matches any part of the name, email or company.
+
+The export sends a CSV file using streams. In Postman, use "Send and Download" to save it.
+
+Unexpected server errors are written to `logs/error.log`.
+
+See [VIVA_GUIDE.md](VIVA_GUIDE.md) for how the code maps to the course modules.

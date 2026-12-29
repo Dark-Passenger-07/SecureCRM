@@ -14,6 +14,12 @@ function pickAllowed(body) {
   return data;
 }
 
+// Puts a \ before characters that have a special meaning in a regular
+// expression, so the search text is matched exactly as typed.
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // GET /api/customers?search=&status=&page=&limit=
 async function getCustomers(req, res) {
   const { search, status } = req.query;
@@ -23,7 +29,11 @@ async function getCustomers(req, res) {
   // Build the filter from whatever was sent.
   const filter = {};
   if (status) filter.status = status;
-  if (search && search.trim()) filter.$text = { $search: search }; // uses the text index
+  if (search && search.trim()) {
+    // Option "i" ignores upper and lower case. $or: any one of the fields may match.
+    const match = { $regex: escapeRegex(search.trim()), $options: 'i' };
+    filter.$or = [{ name: match }, { email: match }, { company: match }];
+  }
 
   // Fetch one page and count all matches at the same time.
   const [customers, total] = await Promise.all([
