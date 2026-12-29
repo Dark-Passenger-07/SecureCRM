@@ -56,11 +56,11 @@ Browser or Postman
 
 | Module | Owner | Files |
 |---|---|---|
-| 1. Database & Configuration | K Navaneswar Reddy | `server.js`, `config/db.js`, `models/`, `.env.example` |
-| 2. Authentication | G Akshay | `controllers/authController.js`, `routes/authRoutes.js`, password hook in `models/User.js` |
+| 1. Database & Configuration | K Navaneswar Reddy | `server.js`, `config/db.js`, `models/`, `scripts/seed.js`, `.env.example` |
+| 2. Authentication | Manvith | `controllers/authController.js`, `routes/authRoutes.js`, password hook in `models/User.js` |
 | 3. Middleware & Security | G Aravind | `middleware/`, `app.js` |
 | 4. Customer Management | Aditya Srivastava | `controllers/customerController.js`, `controllers/exportController.js`, `routes/customerRoutes.js` |
-| 5. Interactions & Admin | Manvith | `controllers/interactionController.js`, `controllers/userController.js`, their routes, `public/` |
+| 5. Interactions & Admin | G Akshay | `controllers/interactionController.js`, `controllers/userController.js`, their routes, `public/` |
 
 ## API
 

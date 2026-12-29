@@ -106,14 +106,3 @@ router.delete('/:id', authorize('admin'), idRule, validate, deleteCustomer);
 ```
 
 `router.use(protect)` above it has already checked the login. Then: check the role, check the id, report bad input, delete.
-
-## Changes to the team PDFs
-
-The team PDFs were written before these changes. Use this instead:
-
-| Team PDF | What is different now |
-|---|---|
-| 1. Database (Navaneswar) | `Customer` has no text index. The index questions still apply to the `User` email and `Interaction` customer indexes |
-| 3. Middleware (Aravind) | New file `middleware/logger.js`. `errorHandler` calls it |
-| 4. Customers (Aditya) | Search uses `$regex`, so "zen" **does** find "Zenith". Two words are searched as one phrase. New file `controllers/exportController.js` and its route |
-| 2 and 5 (Akshay, Manvith) | No change to the code they explain. The Postman collection has two new export requests |
